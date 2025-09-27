@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dynamic CSS Theme Builder</title>
+<style>
+  :root {
+    --primary-color: #3498db;
+    --secondary-color: #2ecc71;
+    --background-color: #ffffff;
+    --text-color: #333333;
+    --font-family: 'Arial, sans-serif';
+    --spacing: 10px;
+  }
+
+  body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    font-family: var(--font-family);
+    padding: var(--spacing);
+  }
+
+  header {
+    background-color: var(--primary-color);
+    color: white;
+    padding: var(--spacing);
+    border-radius: 5px;
+  }
+
+  button {
+    background-color: var(--secondary-color);
+    color: white;
+    border: none;
+    padding: calc(var(--spacing) / 1.5);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  .controls {
+    margin: 20px 0;
+  }
+
+  label {
+    display: block;
+    margin: 10px 0 5px;
+  }
+
+  input, select {
+    padding: 5px;
+    font-size: 1rem;
+  }
+
+  #preview {
+    margin-top: 20px;
+    border: 1px solid #ccc;
+    padding: var(--spacing);
+    border-radius: 5px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Dynamic CSS Theme Builder</h1>
+  </header>
+
+  <div class="controls">
+    <label for="primaryColor">Primary Color:</label>
+    <input type="color" id="primaryColor" value="#3498db" />
+
+    <label for="secondaryColor">Secondary Color:</label>
+    <input type="color" id="secondaryColor" value="#2ecc71" />
+
+    <label for="backgroundColor">Background Color:</label>
+    <input type="color" id="backgroundColor" value="#ffffff" />
+
+    <label for="textColor">Text Color:</label>
+    <input type="color" id="textColor" value="#333333" />
+
+    <label for="fontFamily">Font Family:</label>
+    <select id="fontFamily">
+      <option value="'Arial, sans-serif'">Arial</option>
+      <option value="'Courier New', monospace">Courier New</option>
+      <option value="'Georgia', serif">Georgia</option>
+      <option value="'Verdana, sans-serif'">Verdana</option>
+    </select>
+
+    <label for="spacing">Spacing (px):</label>
+    <input type="range" id="spacing" min="5" max="30" value="10" />
+  </div>
+
+  <button id="downloadBtn">Download CSS</button>
+
+  <div id="preview">
+    <h2>Preview Area</h2>
+    <p>This is how your theme will look.</p>
+    <button>Sample Button</button>
+  </div>
+
+<script>
+  const root = document.documentElement;
+
+  const controls = {
+    primaryColor: document.getElementById('primaryColor'),
+    secondaryColor: document.getElementById('secondaryColor'),
+    backgroundColor: document.getElementById('backgroundColor'),
+    textColor: document.getElementById('textColor'),
+    fontFamily: document.getElementById('fontFamily'),
+    spacing: document.getElementById('spacing'),
+    downloadBtn: document.getElementById('downloadBtn'),
+  };
+
+  function updateTheme() {
+    root.style.setProperty('--primary-color', controls.primaryColor.value);
+    root.style.setProperty('--secondary-color', controls.secondaryColor.value);
+    root.style.setProperty('--background-color', controls.backgroundColor.value);
+    root.style.setProperty('--text-color', controls.textColor.value);
+    root.style.setProperty('--font-family', controls.fontFamily.value);
+    root.style.setProperty('--spacing', controls.spacing.value + 'px');
+  }
+
+  Object.values(controls).forEach(control => {
+    if (control !== controls.downloadBtn) {
+      control.addEventListener('input', updateTheme);
+    }
+  });
+
+  controls.downloadBtn.addEventListener('click', () => {
+    const cssContent = `
+:root {
+  --primary-color: ${controls.primaryColor.value};
+  --secondary-color: ${controls.secondaryColor.value};
+  --background-color: ${controls.backgroundColor.value};
+  --text-color: ${controls.textColor.value};
+  --font-family: ${controls.fontFamily.value};
+  --spacing: ${controls.spacing.value}px;
+}
+    `.trim();
+
+    const blob = new Blob([cssContent], {type: 'text/css'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'theme.css';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // initialize theme on load
+  updateTheme();
+</script>
+
+</body>
+</html>
